@@ -1,12 +1,12 @@
 // ============================================================
-// CreativeNamer — Figma Plugin (main thread)
+// Renamer — Figma Plugin (main thread)
 //
 // 웹·데스크톱과 같은 네이밍 규칙(Supabase naming_rules)으로 선택한 프레임 이름을 바꿉니다.
 // UI가 규칙에 따라 이름 조각(parts)을 만들고, 해상도 자리("{res}")만 프레임별 W x H로 채웁니다.
 // 이름이 겹치면 _v2, _v3 … 을 붙입니다(웹과 동일).
 // ============================================================
 
-figma.showUI(__html__, { width: 340, height: 640, title: "CreativeNamer" });
+figma.showUI(__html__, { width: 340, height: 640, title: "Renamer" });
 
 // 이름을 바꿔줄 대상 노드 타입 (프레임 계열)
 var RENAMABLE = {

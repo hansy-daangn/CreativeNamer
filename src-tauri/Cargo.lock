@@ -400,8 +400,8 @@ dependencies = [
 ]
 
 [[package]]
-name = "creativenamer"
-version = "1.5.0"
+name = "renamer"
+version = "1.6.0"
 dependencies = [
  "serde",
  "serde_json",

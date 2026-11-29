@@ -1,7 +1,7 @@
 ---
 name: web-to-windows-app
 description: >
-  Package this repo's single-file static web tool (index.html — the "파일명 일괄 변경기"
+  Package this repo's single-file static web tool (index.html — the "Renamer"
   filename renamer that uses the File System Access API) into a NATIVE WINDOWS app with
   Tauri v2: zero permission/save prompts on rename, real OS drag-drop paths, a server-free
   file-based name database, and a GitHub Actions Windows build that publishes a no-install
@@ -126,7 +126,7 @@ const nInvoke = (cmd,args)=>T.core.invoke(cmd,args);
 
 ## 7. `tauri.conf.json` 필수값
 
-- `productName: "파일명 일괄 변경기"`, **`mainBinaryName: "CreativeNamer"`(반드시 ASCII)**, `identifier` ASCII.
+- `productName: "Renamer"`, **`mainBinaryName: "Renamer"`(반드시 ASCII)**, `identifier` ASCII.
 - `build.frontendDist: "../dist"`.
 - `app.withGlobalTauri: true` (→ `window.__TAURI__.core/event/dialog/window` 노출), `app.security.csp: null`(인라인 스크립트 허용).
 - 창: width 460, height 680, minWidth 360, minHeight 520, center true, resizable true, **dragDropEnabled true**.
@@ -138,10 +138,10 @@ const nInvoke = (cmd,args)=>T.core.invoke(cmd,args);
 
 - 트리거: `push.tags: ["v*"]` + `workflow_dispatch`. (검증이 필요하면 임시로 `push.branches: [<작업브랜치>]` 추가 후 검증 끝나면 제거.)
 - 단계: checkout → `dist` 채우기(index.html/icon.svg/manifest 복사) → `dtolnay/rust-toolchain@stable`(target x86_64-pc-windows-msvc) → `swatinem/rust-cache`(workspaces: src-tauri) → `tauri-apps/tauri-action@v0`(projectPath ".", **tag일 때만 릴리스**; 여기선 빌드만) →
-  결과물을 `out/`에 평평하게 복사하며 **ASCII** 이름 부여(**`CreativeNamer-Run.exe`** = 무설치 binary, **`CreativeNamer-Setup.exe`** = nsis setup) →
+  결과물을 `out/`에 평평하게 복사하며 **ASCII** 이름 부여(**`Renamer-Run.exe`** = 무설치 binary, **`Renamer-Setup.exe`** = nsis setup) →
   태그면 `softprops/action-gh-release@v2`로 두 파일만 릴리스(`target_commitish: github.sha`, `make_latest: "true"`) → 매 실행 `actions/upload-artifact`(name: windows-app, path: `out/*.exe`).
-  - ⚠️ **자산 파일명은 반드시 ASCII**: 한글 자산명은 softprops의 "restore asset label"(PATCH) 단계가 404로 실패하고, softprops는 draft에 업로드 후 마지막에 un-draft 하므로 그 실패가 릴리스를 draft로 남긴다. README 직접 다운로드 링크도 ASCII라야 깔끔: `releases/latest/download/CreativeNamer-Run.exe`.
-- binary 이름은 `CreativeNamer.exe`(mainBinaryName) 또는 `creativenamer.exe`(crate명) 둘 다 대비해 복사.
+  - ⚠️ **자산 파일명은 반드시 ASCII**: 한글 자산명은 softprops의 "restore asset label"(PATCH) 단계가 404로 실패하고, softprops는 draft에 업로드 후 마지막에 un-draft 하므로 그 실패가 릴리스를 draft로 남긴다. README 직접 다운로드 링크도 ASCII라야 깔끔: `releases/latest/download/Renamer-Run.exe`.
+- binary 이름은 `Renamer.exe`(mainBinaryName) 또는 `renamer.exe`(crate명) 둘 다 대비해 복사.
 - 산출물은 **딱 2개 평평한 exe**로 유지(폴더 깊이/긴 NSIS 이름 노출 금지).
 
 ## 9. 검증 (반드시 수행)
@@ -167,7 +167,7 @@ const nInvoke = (cmd,args)=>T.core.invoke(cmd,args);
 ## 11. 배포 (사용자에게 안내)
 
 - 테스트용: Actions 실행의 `windows-app` Artifacts(zip 풀면 exe 2개).
-- 정식: `git tag vX.Y.Z && git push origin vX.Y.Z` → Releases에 `CreativeNamer-Run.exe` + `CreativeNamer-Setup.exe`.
+- 정식: `git tag vX.Y.Z && git push origin vX.Y.Z` → Releases에 `Renamer-Run.exe` + `Renamer-Setup.exe`.
 - ⚠️ 일부 환경(에이전트 프록시)은 **태그 푸시를 403으로 막는다**. 이때는 워크플로의 release 단계를 작업 브랜치 push에서도 1회 동작하게 해 부트스트랩 배포(softprops가 tag를 생성)하고, 배포 후 그 임시 트리거를 제거한다.
 - 컴맹용 한 줄: "실행.exe 받아서 더블클릭 → 첫 실행 시 추가 정보 → 실행."
 
@@ -176,7 +176,7 @@ const nInvoke = (cmd,args)=>T.core.invoke(cmd,args);
 - **README 최상단 퀵스타트**: 1줄 요약 + 직접 다운로드 링크(`releases/latest/download/<한글파일명 percent-encoded>.exe`) + 드래그드롭 사용법, 첫 2~3줄로 받고 쓸 수 있게.
 - **창 꽉 채움**: `body.native`에서 `.card`가 창 전체를 채움(여백/이중 스크롤/이중 리사이즈 제거). 기본 460x680 + 해상도 보정 + center.
 - **상단 고정 토글**: 헤더에 📌 링크 → `T.window.getCurrentWindow().setAlwaysOnTop(bool)` 토글(`.perm.on` 강조).
-- **제목 = 파일 토글**: `+파일선택` 드롭박스 영역 제거(네이티브). 제목 버튼이 `[ ▸ 파일명 일괄 변경기 (N) ]`로 파일 개수 표시 + 클릭 시 목록 패널 토글. 파일 0개면 점선 드래그 안내(`#fileHint`) 표시. 파일명은 가로 스크롤 없이 전체 너비 + ellipsis.
+- **제목 = 파일 토글**: `+파일선택` 드롭박스 영역 제거(네이티브). 제목 버튼이 `[ ▸ Renamer (N) ]`로 파일 개수 표시 + 클릭 시 목록 패널 토글. 파일 0개면 점선 드래그 안내(`#fileHint`) 표시. 파일명은 가로 스크롤 없이 전체 너비 + ellipsis.
 - **⚙ vs 내보내기 vs 가져오기 구분**: `⚙`=데이터 폴더 열기(`open_data_folder`), `내보내기`=공유파일 생성(`reveal_in_folder` = `explorer /select,<path>`) + Supabase 전체 업서트(`pushAllMats`), `가져오기`=Supabase 최신 활성 목록을 파일 DB에 병합 후 다시 그림(`pullMatsNative`). 같은 동작 중복 금지.
 - **폴더 안내문**: `ensure_dirs`가 데이터 폴더에 `사용법.txt`(한글 설명)를 1회 생성.
 - **기존 소재명 보기 자동 스크롤**: `#sugT`로 열 때 `scrollIntoView({block:'end'})`로 목록까지 자동 스크롤.

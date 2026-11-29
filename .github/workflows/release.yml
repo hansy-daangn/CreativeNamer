@@ -73,12 +73,12 @@ jobs:
         shell: bash
         run: |
           mkdir -p out
-          if [ -f src-tauri/target/release/CreativeNamer.exe ]; then
-            cp src-tauri/target/release/CreativeNamer.exe "out/CreativeNamer-Run.exe"
+          if [ -f src-tauri/target/release/Renamer.exe ]; then
+            cp src-tauri/target/release/Renamer.exe "out/Renamer-Run.exe"
           else
-            cp src-tauri/target/release/creativenamer.exe "out/CreativeNamer-Run.exe"
+            cp src-tauri/target/release/renamer.exe "out/Renamer-Run.exe"
           fi
-          cp src-tauri/target/release/bundle/nsis/*-setup.exe "out/CreativeNamer-Setup.exe"
+          cp src-tauri/target/release/bundle/nsis/*-setup.exe "out/Renamer-Setup.exe"
           ls -la out
 
       - name: Collect outputs (macOS)
@@ -86,7 +86,7 @@ jobs:
         shell: bash
         run: |
           mkdir -p out
-          cp src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg "out/CreativeNamer.dmg"
+          cp src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg "out/Renamer.dmg"
           ls -la out
 
       - name: Upload build artifacts
@@ -139,14 +139,14 @@ jobs:
           tag_name: ${{ steps.tag.outputs.tag }}
           target_commitish: ${{ github.sha }}
           make_latest: "true"
-          name: "CreativeNamer ${{ steps.tag.outputs.tag }}"
+          name: "Renamer ${{ steps.tag.outputs.tag }}"
           body: |
             파일을 끌어다 놓으면 규칙에 맞는 이름으로 한 번에 바꿔주는 프로그램입니다.
             네이밍 규칙은 앱의 **네이밍 규칙** 탭에서 바로 바꿀 수 있고, 웹·Figma와 실시간으로 공유돼요.
 
-            - **CreativeNamer-Run.exe** — 윈도우 무설치(실행). 받아서 더블클릭. (가장 간단)
-            - **CreativeNamer-Setup.exe** — 윈도우 설치형. 시작메뉴 아이콘 + WebView2 자동 처리.
-            - **CreativeNamer.dmg** — 맥용(Intel/Apple Silicon 공용).
+            - **Renamer-Run.exe** — 윈도우 무설치(실행). 받아서 더블클릭. (가장 간단)
+            - **Renamer-Setup.exe** — 윈도우 설치형. 시작메뉴 아이콘 + WebView2 자동 처리.
+            - **Renamer.dmg** — 맥용(Intel/Apple Silicon 공용).
 
             처음 실행 시: (윈도우) "Windows의 PC 보호" → **추가 정보 → 실행** · (맥) 앱을 **우클릭 → 열기 → 열기**.
             서명되지 않은 앱이라 처음 1회만 나오는 정상 절차입니다.

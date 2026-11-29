@@ -1,7 +1,7 @@
 [package]
-name = "creativenamer"
-version = "1.5.0"
-description = "파일명 일괄 변경기 (Creative Namer) — native Windows app"
+name = "renamer"
+version = "1.6.0"
+description = "Renamer — 파일 이름 일괄 변경 데스크톱 앱 (Windows·macOS)"
 edition = "2021"
 rust-version = "1.77"
 
